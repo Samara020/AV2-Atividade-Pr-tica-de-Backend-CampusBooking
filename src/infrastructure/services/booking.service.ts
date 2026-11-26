@@ -149,6 +149,13 @@ export class BookingService {
 
     const roomId = data.roomId ?? existing.roomId;
     const startAt = data.startAt ? new Date(data.startAt) : existing.startAt;
+    if (startAt <= new Date()) {
+      throw new AppError(
+        400,
+        'NÃO_PERMITIDO_ALTERAR_INICIO',
+        'Não é permitido alterar reserva para horário de início no passado.'
+      );
+    }
     const endAt = data.endAt ? new Date(data.endAt) : existing.endAt;
     const purpose = data.purpose ?? existing.purpose;
 
