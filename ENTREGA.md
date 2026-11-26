@@ -13,6 +13,7 @@ Na revisão do schema inicial (`prisma/schema.prisma`) e da migration `202611120
 - **Restrição única em `(roomId, startAt)`:** adicionada restrição `@@unique([roomId, startAt])` para impedir duplicidade de reservas iniciando exatamente no mesmo instante na mesma sala em nível de banco, complementando a checagem de sobreposição na camada de serviço.
 - **Índices de consulta:** adicionados índices em `Booking` (incluindo `(roomId, startAt, endAt)` e `userId`) e `Room` (`buildingId`, `active`) para acelerar buscas de conflitos de intervalo e relatórios de utilização por prédio e data.
 - **Nova migration:** a migration inicial `20261112000100_init` foi preservada e foi gerada a migration `20261126141406_fix_data_model` com as alterações aplicadas ao banco PostgreSQL (`campusbooking_db`).
+- **Migration complementar de capacidade:** o arquivo `prisma/migrations/20261126192442_migrate_extra/migration.sql` adiciona a restrição `Room_capacity_positive_check` à tabela `Room`, exigindo `capacity > 0` no banco de dados e impedindo o armazenamento de salas com capacidade zero ou negativa.
 
 ## Endpoints e evidências
 

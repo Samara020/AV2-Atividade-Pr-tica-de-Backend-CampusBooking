@@ -2,7 +2,7 @@
 import { BuildingRepository } from '../repositories/building.repository.js';
 import { AppError } from '../../shared/errors/AppError.js';
 
-const DAILY_AVAILABLE_MINUTES = 14 * 60; // 08:00 às 22:00 = 840 minutos
+const DAILY_AVAILABLE_MINUTES = 14 * 60; 
 
 function parseStrictCalendarDate(dateStr: string): { year: number; month: number; day: number } {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr);
