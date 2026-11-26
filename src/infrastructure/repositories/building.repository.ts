@@ -1,4 +1,4 @@
-import type { Building } from '@prisma/client';
+﻿import type { Building } from '@prisma/client';
 import type { RoomWithBookings } from '../../shared/types.js';
 import { prisma } from '../prisma/index.js';
 
@@ -15,7 +15,10 @@ export class BuildingRepository {
     to: Date
   ): Promise<RoomWithBookings[]> {
     return prisma.room.findMany({
-      where: { buildingId },
+      where: {
+        buildingId,
+        active: true
+      },
       include: {
         bookings: {
           where: {
@@ -25,7 +28,7 @@ export class BuildingRepository {
           orderBy: { startAt: 'asc' }
         }
       },
-      orderBy: { id: 'asc' }
+      orderBy: [{ name: 'asc' }, { id: 'asc' }]
     });
   }
 }

@@ -1,4 +1,4 @@
-import { z } from 'zod';
+﻿import { z } from 'zod';
 
 const MAX_INT32 = 2147483647;
 const ISO_OFFSET_REGEX = /(Z|[+-]\d{2}:\d{2})$/;
@@ -30,7 +30,7 @@ export const createBookingSchema = z
     roomId: positiveIntId,
     startAt: isoMinuteDateSchema,
     endAt: isoMinuteDateSchema,
-    purpose: z.string().trim().min(1).max(255)
+    purpose: z.string().trim().min(1).max(200)
   })
   .strict();
 
@@ -39,7 +39,7 @@ export const updateBookingSchema = z
     roomId: positiveIntId.optional(),
     startAt: isoMinuteDateSchema.optional(),
     endAt: isoMinuteDateSchema.optional(),
-    purpose: z.string().trim().min(1).max(255).optional()
+    purpose: z.string().trim().min(1).max(200).optional()
   })
   .strict()
   .refine((data) => Object.keys(data).length > 0, {

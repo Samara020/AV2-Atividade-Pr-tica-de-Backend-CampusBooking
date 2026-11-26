@@ -1,4 +1,4 @@
-import type { Room, Prisma } from '@prisma/client';
+﻿import type { Room, Prisma } from '@prisma/client';
 import type { RoomFilters } from '../../shared/types.js';
 import { prisma } from '../prisma/index.js';
 
@@ -31,7 +31,7 @@ export class RoomRepository {
 
     return prisma.room.findMany({
       where,
-      orderBy: [{ buildingId: 'asc' }, { id: 'asc' }]
+      orderBy: [{ name: 'asc' }, { id: 'asc' }]
     });
   }
 
