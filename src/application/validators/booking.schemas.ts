@@ -1,12 +1,22 @@
 ﻿import { z } from 'zod';
 
 const MAX_INT32 = 2147483647;
-const ISO_OFFSET_REGEX = /(Z|[+-]\d{2}:\d{2})$/;
+const ISO_REGEX = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?(\.\d+)?(Z|[+-]\d{2}:\d{2})$/;
+
+
+function diaExiste(texto: string): boolean {
+  const [ano, mes, dia] = texto.slice(0, 10).split('-').map(Number);
+  const data = new Date(Date.UTC(ano, mes - 1, dia));
+  return data.getUTCMonth() === mes - 1 && data.getUTCDate() === dia;
+}
 
 const isoMinuteDateSchema = z
   .string()
-  .refine((val) => ISO_OFFSET_REGEX.test(val), {
-    message: 'Data deve conter offset explícito (Z ou ±HH:MM).'
+  .refine((val) => ISO_REGEX.test(val), {
+    message: 'Data deve estar no formato 2027-02-10T11:00:00-03:00.'
+  })
+  .refine(diaExiste, {
+    message: 'Esse dia não existe no calendário.'
   })
   .refine((val) => !Number.isNaN(Date.parse(val)), {
     message: 'Data ISO 8601 inválida.'
