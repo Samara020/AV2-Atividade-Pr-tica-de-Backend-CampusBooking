@@ -47,15 +47,17 @@ model User {
 }
 
 model Booking {
-  id        Int       @id @default(autoincrement())
+  id        Int      @id @default(autoincrement())
   userId    Int
   roomId    Int
   startAt   DateTime
-  endAt     DateTime?
+  endAt     DateTime
   purpose   String
-  createdAt DateTime  @default(now())
-  user      User      @relation(fields: [userId], references: [id], onDelete: Restrict)
-  room      Room      @relation(fields: [roomId], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  room      Room     @relation(fields: [roomId], references: [id], onDelete: Restrict)
 
+  @@unique([roomId, startAt])
+  @@index([roomId, startAt, endAt])
   @@index([userId, startAt])
 }
