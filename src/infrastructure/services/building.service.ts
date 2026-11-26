@@ -52,38 +52,44 @@ export class BuildingService {
 
     let totalBookings = 0;
     let totalBookedMinutes = 0;
-    let totalAvailableMinutes = 0;
+    const totalAvailableMinutes = roomsWithBookings.length * DAILY_AVAILABLE_MINUTES;
 
-    const rooms = roomsWithBookings.map((room) => {
-      const availableMinutes = DAILY_AVAILABLE_MINUTES;
-      const bookedMinutes = room.bookings.reduce((acc, booking) => {
-        const effectiveStart = booking.startAt < windowStart ? windowStart : booking.startAt;
-        const effectiveEnd = booking.endAt > windowEnd ? windowEnd : booking.endAt;
-        const minutes = Math.max(
-          0,
-          Math.round((effectiveEnd.getTime() - effectiveStart.getTime()) / (1000 * 60))
+    const rooms = roomsWithBookings
+      .map((room) => {
+        const bookedMinutes = room.bookings.reduce((acc, booking) => {
+          const effectiveStart = booking.startAt < windowStart ? windowStart : booking.startAt;
+          const effectiveEnd = booking.endAt > windowEnd ? windowEnd : booking.endAt;
+          const minutes = Math.max(
+            0,
+            Math.round((effectiveEnd.getTime() - effectiveStart.getTime()) / (1000 * 60))
+          );
+          return acc + minutes;
+        }, 0);
+
+        const availableMinutes = Math.max(0, DAILY_AVAILABLE_MINUTES - bookedMinutes);
+
+        totalBookings += room.bookings.length;
+        totalBookedMinutes += bookedMinutes;
+
+        const usagePercentage = Number(
+          ((bookedMinutes / DAILY_AVAILABLE_MINUTES) * 100).toFixed(2)
         );
-        return acc + minutes;
-      }, 0);
 
-      totalBookings += room.bookings.length;
-      totalBookedMinutes += bookedMinutes;
-      totalAvailableMinutes += availableMinutes;
-
-      const usagePercentage =
-        availableMinutes > 0
-          ? Number(((bookedMinutes / availableMinutes) * 100).toFixed(2))
-          : 0;
-
-      return {
-        roomId: room.id,
-        name: room.name,
-        bookings: room.bookings.length,
-        bookedMinutes,
-        availableMinutes,
-        usagePercentage
-      };
-    });
+        return {
+          roomId: room.id,
+          name: room.name,
+          bookings: room.bookings.length,
+          bookedMinutes,
+          availableMinutes,
+          usagePercentage
+        };
+      })
+      .sort((a, b) => {
+        if (b.usagePercentage !== a.usagePercentage) {
+          return b.usagePercentage - a.usagePercentage;
+        }
+        return a.roomId - b.roomId;
+      });
 
     const overallUsagePercentage =
       totalAvailableMinutes > 0

@@ -1,4 +1,4 @@
-import { Prisma, type Booking } from '@prisma/client';
+﻿import { Prisma, type Booking } from '@prisma/client';
 import type { CreateBooking, UpdateBooking } from '../../shared/types.js';
 import { BookingRepository } from '../repositories/booking.repository.js';
 import { RoomRepository } from '../repositories/room.repository.js';
@@ -6,8 +6,8 @@ import { AppError } from '../../shared/errors/AppError.js';
 
 const RECIFE_OFFSET_HOURS = -3;
 const MAX_DURATION_MINUTES = 120;
-const OPEN_MINUTES = 8 * 60; 
-const CLOSE_MINUTES = 22 * 60; 
+const OPEN_MINUTES = 8 * 60; // 08:00
+const CLOSE_MINUTES = 22 * 60; // 22:00
 
 function toRecifeDateParts(date: Date) {
   const shifted = new Date(date.getTime() + RECIFE_OFFSET_HOURS * 60 * 60 * 1000);
@@ -67,6 +67,14 @@ export class BookingService {
     const endAt = new Date(data.endAt);
     validateBookingWindow(startAt, endAt);
 
+    if (startAt <= new Date()) {
+      throw new AppError(
+        400,
+        'BOOKING_IN_PAST',
+        'Não é permitido criar reserva com horário de início no passado.'
+      );
+    }
+
     const [user, room] = await Promise.all([
       this.repo.findUser(data.userId),
       this.roomRepo.findById(data.roomId)
@@ -81,7 +89,7 @@ export class BookingService {
     }
 
     if (!room.active) {
-      throw new AppError(400, 'ROOM_INACTIVE', 'Não é possível reservar uma sala inativa.');
+      throw new AppError(409, 'ROOM_INACTIVE', 'Não é possível reservar uma sala inativa.');
     }
 
     const [roomConflict, userConflict] = await Promise.all([
@@ -133,7 +141,7 @@ export class BookingService {
 
     if (existing.startAt <= new Date()) {
       throw new AppError(
-        400,
+        409,
         'BOOKING_ALREADY_STARTED',
         'Não é permitido alterar uma reserva que já começou.'
       );
@@ -152,7 +160,7 @@ export class BookingService {
     }
 
     if (!room.active) {
-      throw new AppError(400, 'ROOM_INACTIVE', 'Não é possível reservar uma sala inativa.');
+      throw new AppError(409, 'ROOM_INACTIVE', 'Não é possível reservar uma sala inativa.');
     }
 
     const [roomConflict, userConflict] = await Promise.all([
@@ -203,7 +211,7 @@ export class BookingService {
 
     if (existing.startAt <= new Date()) {
       throw new AppError(
-        400,
+        409,
         'BOOKING_ALREADY_STARTED',
         'Não é permitido cancelar uma reserva que já começou.'
       );
